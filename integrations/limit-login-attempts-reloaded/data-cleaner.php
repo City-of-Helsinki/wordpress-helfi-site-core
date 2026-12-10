@@ -8,7 +8,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use LLAR\Core\LimitLoginAttempts;
 use LLAR\Core\Config;
-use ReflectionClass;
 
 /**
   * Init
@@ -41,27 +40,15 @@ function is_llar_initialized(): bool {
 /**
   * Handlers
   */
-function reflect_llar(): LimitLoginAttempts {
-	$reflection = new ReflectionClass( LimitLoginAttempts::class );
-
-	return $reflection->newInstanceWithoutConstructor();
-}
-
-function init_llar_config(): void {
-	Config::init();
-}
-
 function clear_llar_logs(): void {
-	$llar = reflect_llar();
+	if ( isset( LimitLoginAttempts::$instance ) ) {
+		LimitLoginAttempts::$instance->cleanup();
 
-	init_llar_config();
-
-	$llar->cleanup();
-
-	Config::update(
-		'logged',
-		filter_unlocked_ips_from_logs( Config::get( 'logged' ) )
-	);
+		Config::update(
+			Config::OPTION_LOGGED,
+			filter_unlocked_ips_from_logs( Config::get( Config::OPTION_LOGGED ) )
+		);
+	}
 }
 
 function filter_unlocked_ips_from_logs( array $logs ): array {
